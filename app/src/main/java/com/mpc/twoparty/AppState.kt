@@ -2,7 +2,7 @@ package com.mpc.twoparty
 
 // ── Relay server URL ──────────────────────────────────────────────────────────
 // Replace with your own Render.com URL after deploying relay-server/
-const val RELAY_WSS_URL = "wss://mpc-relay.onrender.com"
+const val RELAY_WSS_URL = "wss://mpc-relay-production.up.railway.app"
 
 enum class Role { HOST, JOINER }
 

@@ -126,6 +126,15 @@ class MpcViewModel(app: Application) : AndroidViewModel(app) {
         _ui.update { it.copy(screen = Screen.STAT_SELECT) }
     }
 
+    /** Go back to data input with a fresh set of values, but keep the existing connection. */
+    fun runAnotherNewValues() {
+        _ui.update { it.copy(
+            rawInput   = "",
+            values     = emptyList(),
+            screen     = Screen.DATA_INPUT
+        )}
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     private fun progress(msg: String, pct: Int) =

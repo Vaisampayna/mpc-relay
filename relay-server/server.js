@@ -7,6 +7,7 @@
  *  3. Once both "host" and "joiner" have joined the same room, server sends each:
  *       { "type": "ready" }
  *  4. All subsequent binary frames are forwarded verbatim to the peer.
+ *     Periodic "ka" text frames are sent to keep the connection alive.
  *  5. When either client disconnects, the peer receives close and the room is deleted.
  */
 
@@ -17,16 +18,40 @@ const http = require('http');
 
 const PORT = process.env.PORT || 3000;
 
-// rooms: Map<roomCode, { host: WebSocket|null, joiner: WebSocket|null }>
+// rooms: Map<roomCode, { host: WebSocket|null, joiner: WebSocket|null, keepaliveTimer: Timer|null }>
 const rooms = new Map();
 
-// ── HTTP health-check endpoint (Render.com requires HTTP) ──────────────────
+// ── HTTP health-check endpoint (Railway requires HTTP) ─────────────────────
 const httpServer = http.createServer((req, res) => {
     res.writeHead(200);
     res.end('MPC Relay OK\n');
 });
 
 const wss = new WebSocketServer({ server: httpServer });
+
+function startKeepalive(code) {
+    const room = rooms.get(code);
+    if (!room || room.keepaliveTimer) return;
+    // Send application-level "ka" text frame every 20 s to prevent proxy idle timeout
+    room.keepaliveTimer = setInterval(() => {
+        const r = rooms.get(code);
+        if (!r) return;
+        [r.host, r.joiner].forEach(ws => {
+            if (ws && ws.readyState === 1) ws.send('ka');
+        });
+    }, 20_000);
+}
+
+function closeRoom(code) {
+    const room = rooms.get(code);
+    if (!room) return;
+    clearInterval(room.keepaliveTimer);
+    [room.host, room.joiner].forEach(ws => {
+        if (ws && ws.readyState === 1) ws.close(1001, 'room closed');
+    });
+    rooms.delete(code);
+    console.log(`[${code}] room deleted`);
+}
 
 wss.on('connection', (ws) => {
     let joinedRoom = null;
@@ -35,10 +60,11 @@ wss.on('connection', (ws) => {
     ws.on('message', (data, isBinary) => {
         // ── Handshake (text frame) ──────────────────────────────────────────────
         if (!isBinary) {
-            if (joinedRoom) return; // already joined, ignore text
+            const text = data.toString();
+            if (joinedRoom) return; // already joined, ignore text (incl. keepalives)
 
             let msg;
-            try { msg = JSON.parse(data.toString()); } catch { ws.close(4000, 'bad json'); return; }
+            try { msg = JSON.parse(text); } catch { ws.close(4000, 'bad json'); return; }
 
             if (msg.type !== 'join' || !msg.room || !msg.role) {
                 ws.close(4001, 'bad join'); return;
@@ -47,7 +73,7 @@ wss.on('connection', (ws) => {
             const code = String(msg.room).toUpperCase().slice(0, 8);
             const role = msg.role === 'host' ? 'host' : 'joiner';
 
-            if (!rooms.has(code)) rooms.set(code, { host: null, joiner: null });
+            if (!rooms.has(code)) rooms.set(code, { host: null, joiner: null, keepaliveTimer: null });
             const room = rooms.get(code);
 
             if (room[role] && room[role].readyState === 1 /* OPEN */) {
@@ -60,12 +86,13 @@ wss.on('connection', (ws) => {
 
             console.log(`[${code}] ${role} joined`);
 
-            // If both slots filled → notify both parties
+            // If both slots filled → notify both parties and start keepalives
             const peer = role === 'host' ? room.joiner : room.host;
             if (peer && peer.readyState === 1) {
                 const ready = JSON.stringify({ type: 'ready' });
                 ws.send(ready);
                 peer.send(ready);
+                startKeepalive(code);
                 console.log(`[${code}] READY — relay active`);
             }
             return;
@@ -85,21 +112,13 @@ wss.on('connection', (ws) => {
 
     ws.on('close', () => {
         if (!joinedRoom) return;
-        const room = rooms.get(joinedRoom);
-        if (!room) return;
-
         console.log(`[${joinedRoom}] ${myRole} disconnected — closing room`);
-
-        // Close peer if still open
-        const peer = myRole === 'host' ? room.joiner : room.host;
-        if (peer && peer.readyState === 1) peer.close(1001, 'peer disconnected');
-
-        rooms.delete(joinedRoom);
+        closeRoom(joinedRoom);
     });
 
     ws.on('error', (err) => console.error('ws error:', err.message));
 
-    // Heartbeat — Render.com's free tier idles after 15 min; clients ping every 30 s
+    // Infrastructure-level heartbeat — detect stale TCP connections
     ws.isAlive = true;
     ws.on('pong', () => { ws.isAlive = true; });
 });

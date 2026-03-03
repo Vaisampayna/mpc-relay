@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
                     Screen.NETWORK_SETUP -> NetworkSetupScreen(state, vm)
                     Screen.STAT_SELECT   -> StatSelectScreen(state) { vm.runProtocol(it) }
                     Screen.COMPUTING     -> ComputingScreen (state)
-                    Screen.RESULT        -> ResultScreen    (state, vm::runAnother, vm::reset)
+                    Screen.RESULT        -> ResultScreen    (state, vm::runAnother, vm::runAnotherNewValues, vm::reset)
                     Screen.ERROR         -> ErrorScreen     (state.errorMessage, vm::reset)
                 }
             }
