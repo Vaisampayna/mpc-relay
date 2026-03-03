@@ -1,0 +1,26 @@
+[
+    {
+        "merged": "/home/divyam/.gradle/daemon/8.4/com.mpc.twoparty.app-debug-51:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "/home/divyam/.gradle/daemon/8.4/com.mpc.twoparty.app-main-53:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "/home/divyam/.gradle/daemon/8.4/com.mpc.twoparty.app-debug-51:/mipmap-mdpi_ic_launcher.png.flat",
+        "source": "/home/divyam/.gradle/daemon/8.4/com.mpc.twoparty.app-main-53:/mipmap-mdpi/ic_launcher.png"
+    },
+    {
+        "merged": "/home/divyam/.gradle/daemon/8.4/com.mpc.twoparty.app-debug-51:/mipmap-xxxhdpi_ic_launcher.png.flat",
+        "source": "/home/divyam/.gradle/daemon/8.4/com.mpc.twoparty.app-main-53:/mipmap-xxxhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "/home/divyam/.gradle/daemon/8.4/com.mpc.twoparty.app-debug-51:/mipmap-hdpi_ic_launcher.png.flat",
+        "source": "/home/divyam/.gradle/daemon/8.4/com.mpc.twoparty.app-main-53:/mipmap-hdpi/ic_launcher.png"
+    },
+    {
+        "merged": "/home/divyam/.gradle/daemon/8.4/com.mpc.twoparty.app-debug-51:/mipmap-xhdpi_ic_launcher.png.flat",
+        "source": "/home/divyam/.gradle/daemon/8.4/com.mpc.twoparty.app-main-53:/mipmap-xhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "/home/divyam/.gradle/daemon/8.4/com.mpc.twoparty.app-debug-51:/mipmap-xxhdpi_ic_launcher.png.flat",
+        "source": "/home/divyam/.gradle/daemon/8.4/com.mpc.twoparty.app-main-53:/mipmap-xxhdpi/ic_launcher.png"
+    }
+]
